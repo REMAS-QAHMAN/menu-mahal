@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#670626">
+    <meta name="description" content="تصفّح منيو مَهَل للقهوة والماتشا والحلى.">
+    <title>مَهَل | المنيو</title>
+    <link rel="preload" as="image" href="./brand/mahal-wordmark.webp">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./menu.js" defer></script>
+</head>
+<body>
+    <dialog class="site-intro" id="site-intro" aria-label="مَهَل">
+        <span class="intro-wordmark" aria-hidden="true"></span>
+    </dialog>
+    <script>
+        (() => {
+            const intro = document.querySelector("#site-intro");
+            if (typeof intro.showModal !== "function") return;
+
+            intro.showModal();
+            window.setTimeout(() => {
+                if (intro.open) intro.close();
+            }, 3500);
+        })();
+    </script>
+
+    <a class="skip-link" href="#menu">انتقل إلى المنيو</a>
+
+    <header class="site-header">
+        <div class="page-width header-content">
+            <a class="wordmark" href="./" aria-label="مَهَل، الرئيسية">
+                <span class="header-wordmark" aria-hidden="true"></span>
+            </a>
+            <nav aria-label="التنقل الرئيسي">
+                <a class="nav-link" href="#menu">المنيو <span class="arrow arrow-down" aria-hidden="true"></span></a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="showcase" aria-labelledby="showcase-title">
+            <div class="showcase-main">
+                <h1 class="showcase-title" id="showcase-title">
+                    <span class="visually-hidden">ابدأ يومك بقهوة على مَهَل</span>
+                    <svg class="showcase-arc arc-wide" viewBox="0 0 1000 265" aria-hidden="true" focusable="false">
+                        <defs><path id="headline-arc-wide" d="M 60 224 Q 500 79 940 224"></path></defs>
+                        <text text-anchor="middle"><textPath href="#headline-arc-wide" startOffset="50%">ابدأ يومك بقهوة على مَهَل</textPath></text>
+                    </svg>
+                    <svg class="showcase-arc arc-compact" viewBox="0 0 306 143" aria-hidden="true" focusable="false">
+                        <defs><path id="headline-arc-compact" d="M 15 99 Q 153 35 291 99"></path></defs>
+                        <text text-anchor="middle"><textPath href="#headline-arc-compact" startOffset="50%">ابدأ يومك بقهوة على مَهَل</textPath></text>
+                    </svg>
+                </h1>
+                <div class="showcase-visual product-frame" id="feature-visual" data-product="hot-today" role="group" aria-label="عرض المشروب المميز">
+                    <div class="product-art feature-shot" id="feature-art" data-product="hot-today" data-presentation="cup">
+                        <div class="feature-float">
+                            <img class="product-photo" id="feature-image" src="./assets/menu/hot-today.webp" alt="قهوة اليوم الساخنة في كوب ورقي أبيض بشعار مَهَل" width="420" height="420" fetchpriority="high" draggable="false">
+                            <img class="product-mark" src="./brand/mahal-wordmark.webp" alt="" width="384" height="271" draggable="false">
+                        </div>
+                    </div>
+                    <span class="swipe-hint">اسحب للتبديل <span aria-hidden="true">↔</span></span>
+                </div>
+            </div>
+            <div class="showcase-footer">
+                <div id="feature-copy" class="feature-copy" aria-live="polite" aria-atomic="true">
+                    <p id="feature-name" class="feature-name">قهوة اليوم</p>
+                    <p id="feature-description" class="visually-hidden">قهوة اليوم تُقدّم ساخنة.</p>
+                </div>
+                <div class="feature-actions">
+                    <div class="feature-controls" role="group" aria-label="التنقل بين المشروبات">
+                        <button class="circle-button" type="button" id="feature-previous" aria-label="المشروب السابق">
+                            <span class="arrow arrow-right" aria-hidden="true"></span>
+                        </button>
+                        <div id="feature-dots" class="feature-dots" role="group" aria-label="اختر مشروبًا مميزًا"></div>
+                        <button class="circle-button" type="button" id="feature-next" aria-label="المشروب التالي">
+                            <span class="arrow arrow-left" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <button class="circle-button motion-toggle" id="motion-toggle" type="button" aria-label="إيقاف حركة الكوب">
+                        <span class="motion-icon" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <a class="menu-link" href="#menu">تصفّح المنيو <span class="arrow arrow-down" aria-hidden="true"></span></a>
+            </div>
+        </section>
+
+        <section class="menu-section" id="menu" aria-labelledby="menu-title">
+            <div class="page-width menu-heading">
+                <h2 id="menu-title">المنيو</h2>
+                <button class="menu-motion" id="menu-motion" type="button" aria-pressed="false">
+                    <span class="motion-icon" aria-hidden="true"></span>
+                    <span id="menu-motion-label">إيقاف الحركة</span>
+                </button>
+            </div>
+            <nav class="menu-tabs-bar" aria-label="أقسام المنيو">
+                <div class="page-width menu-tabs" id="menu-tabs"></div>
+            </nav>
+            <div class="page-width" id="menu-categories"></div>
+            <noscript><p class="page-width">فعّل جافاسكربت في المتصفح لتصفّح أقسام المنيو.</p></noscript>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="page-width footer-content">
+            <img src="./brand/mahal-wordmark.webp" width="88" height="47" alt="مَهَل MAHAL" loading="lazy">
+            <a class="nav-link" href="#">أعلى الصفحة <span class="arrow arrow-up" aria-hidden="true"></span></a>
+        </div>
+    </footer>
+
+    <dialog class="item-dialog" id="item-dialog" aria-labelledby="dialog-title">
+        <button type="button" class="circle-button close-dialog" id="close-dialog" aria-label="إغلاق التفاصيل" autofocus>×</button>
+        <div class="dialog-image product-frame">
+            <div class="product-art menu-art" id="dialog-art">
+                <img class="product-photo" alt="" width="420" height="420">
+                <img class="product-mark" src="./brand/mahal-wordmark.webp" alt="" width="384" height="271">
+            </div>
+        </div>
+        <div class="dialog-content">
+            <p id="dialog-category" class="dialog-category"></p>
+            <h2 id="dialog-title"></h2>
+            <p id="dialog-description"></p>
+            <p id="dialog-price" class="dialog-price"></p>
+        </div>
+    </dialog>
+</body>
+</html>
