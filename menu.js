@@ -183,6 +183,11 @@ function renderCurvedLabel(svg) {
 }
 
 function renderCurvedLabels() {
+    const headline = document.querySelector("#headline-text").textContent;
+    for (const title of document.querySelectorAll(".showcase-arc textPath")) {
+        title.textContent = headline;
+    }
+
     for (const svg of document.querySelectorAll(".showcase-arc, .menu-product-title svg")) {
         try {
             renderCurvedLabel(svg);
