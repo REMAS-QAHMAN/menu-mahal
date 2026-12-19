@@ -101,6 +101,103 @@ function setProductArt(art, item, image, alt = item.alt ?? item.name) {
     art.querySelector(".product-mark").hidden = item.presentation === "skillet";
 }
 
+// Shape the full Arabic line first, then bend its pixels along the existing
+// SVG curve. This avoids WebKit's right-to-left textPath layout bug.
+function renderCurvedLabel(svg) {
+    const label = svg.querySelector("textPath").textContent.trim();
+    const curve = svg.querySelector("path");
+    const style = getComputedStyle(svg);
+    const color = getComputedStyle(svg.querySelector("text")).fill;
+    let fontSize = parseFloat(style.fontSize);
+    const fontFamily = style.fontFamily;
+    const fontWeight = style.fontWeight;
+
+    // Both the desktop and mobile versions need graphics, even when hidden.
+    if (style.display === "none") {
+        svg.style.display = "block";
+        svg.style.position = "absolute";
+        svg.style.visibility = "hidden";
+    }
+    const length = curve.getTotalLength();
+    if (length <= 0) throw new Error("The text curve could not be measured.");
+
+    const source = document.createElement("canvas");
+    source.dir = "rtl";
+    const sourceContext = source.getContext("2d");
+    function setTextStyle() {
+        sourceContext.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+        sourceContext.direction = "rtl";
+        sourceContext.textAlign = "left";
+        sourceContext.textBaseline = "alphabetic";
+    }
+
+    setTextStyle();
+    let metrics = sourceContext.measureText(label);
+    if (metrics.width > length - 6) {
+        fontSize *= (length - 6) / metrics.width;
+        setTextStyle();
+        metrics = sourceContext.measureText(label);
+    }
+
+    const resolution = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+    const padding = Math.ceil(fontSize * .12);
+    const baseline = Math.ceil(Math.max(fontSize, metrics.actualBoundingBoxAscent || 0)) + padding;
+    const descent = Math.ceil(Math.max(fontSize * .35, metrics.actualBoundingBoxDescent || 0)) + padding;
+    source.width = Math.ceil((metrics.width + 2 * padding) * resolution);
+    source.height = Math.ceil((baseline + descent) * resolution);
+    sourceContext.scale(resolution, resolution);
+    setTextStyle();
+    sourceContext.fillStyle = color;
+    sourceContext.fillText(label, padding, baseline);
+
+    const canvas = document.createElement("canvas");
+    canvas.className = svg.getAttribute("class") || "";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.width = Math.round(svg.viewBox.baseVal.width * resolution);
+    canvas.height = Math.round(svg.viewBox.baseVal.height * resolution);
+    const context = canvas.getContext("2d");
+    context.scale(resolution, resolution);
+    const start = (length - metrics.width) / 2 - padding;
+    const stripSize = Math.ceil(2 * resolution);
+
+    for (let x = 0; x < source.width; x += stripSize) {
+        const center = (x + Math.min(stripSize, source.width - x) / 2) / resolution;
+        const distance = start + center;
+        const position = curve.getPointAtLength(distance);
+        const before = curve.getPointAtLength(distance - .5);
+        const after = curve.getPointAtLength(distance + .5);
+        const angle = Math.atan2(after.y - before.y, after.x - before.x);
+        // A small overlap keeps adjoining slices continuous on the curve.
+        const left = Math.max(0, x - 1);
+        const right = Math.min(source.width, x + stripSize + 1);
+        context.save();
+        context.translate(position.x, position.y);
+        context.rotate(angle);
+        context.drawImage(source, left, 0, right - left, source.height,
+            left / resolution - center, -baseline,
+            (right - left) / resolution, source.height / resolution);
+        context.restore();
+    }
+
+    svg.replaceWith(canvas);
+}
+
+function renderCurvedLabels() {
+    for (const svg of document.querySelectorAll(".showcase-arc, .menu-product-title svg")) {
+        try {
+            renderCurvedLabel(svg);
+        } catch {
+            // Readable horizontal Arabic is a safe fallback without Canvas.
+            const fallback = document.createElement("span");
+            fallback.className = svg.getAttribute("class") || "";
+            fallback.classList.add("curve-fallback");
+            fallback.setAttribute("aria-hidden", "true");
+            fallback.textContent = svg.querySelector("textPath").textContent.trim();
+            svg.replaceWith(fallback);
+        }
+    }
+}
+
 const feature = {
     copy: document.querySelector("#feature-copy"),
     name: document.querySelector("#feature-name"),
@@ -462,3 +559,9 @@ for (const item of featureItems.slice(1)) {
     const image = new Image();
     image.src = item.image;
 }
+
+document.documentElement.classList.add("curves-pending");
+document.fonts.ready.then(() => {
+    renderCurvedLabels();
+    document.documentElement.classList.remove("curves-pending");
+});
